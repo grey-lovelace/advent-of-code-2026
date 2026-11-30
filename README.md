@@ -11,7 +11,7 @@ Nix repo and framework for solving [Advent of Code 2026](https://adventofcode.co
 - Turn on experimental `|>` pipe operator. (Required)
   - `extra-experimental-features = pipe-operators`
 - Hide the "Git tree has uncommitted changes" warning on every run. (Optional)
-  - 'warn-dirty = false'
+  - `warn-dirty = false`
 - If your installer did not turn on flake support.
   - `extra-experimental-features = nix-command flakes pipe-operators`
 
