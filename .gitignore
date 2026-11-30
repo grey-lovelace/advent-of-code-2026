@@ -1,0 +1,9 @@
+# Advent of Code asks people not to share input files.
+days/*/inputs/input.txt
+
+# The symlinks that `nix build` creates.
+result
+result-*
+
+# macOS folder metadata.
+.DS_Store
