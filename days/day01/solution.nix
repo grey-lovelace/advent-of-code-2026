@@ -9,15 +9,13 @@ let
     compare: input:
     input
     |> utils.file.lines
-    |> builtins.foldl' (
-      acc: num: acc // { "${num}" = if acc ? "${num}" then (acc."${num}" + 1) else 1; }
-    ) { }
-    |> lib.attrsets.attrsToList # Turns into name/value pair list
-    |> lib.lists.sort (a: b: compare a.value b.value)
-    |> lib.lists.take 3
-    |> map (x: x.name)
-    |> map lib.toInt
-    |> builtins.foldl' (acc: num: acc * num) 1;
+    |> builtins.groupBy lib.id
+    |> builtins.mapAttrs (_: builtins.length)
+    |> lib.attrsToList # Turns into name/value pair list
+    |> lib.sort (a: b: compare a.value b.value)
+    |> lib.take 3
+    |> map (x: lib.toInt x.name)
+    |> builtins.foldl' builtins.mul 1;
 in
 utils.day.mkDay {
   inherit inputFiles;
@@ -27,6 +25,6 @@ utils.day.mkDay {
   part2Tests = {
     example = 193050;
   };
-  part1 = solve (a: b: a > b);
-  part2 = solve (a: b: a < b);
+  part1 = solve (lib.flip builtins.lessThan);
+  part2 = solve builtins.lessThan;
 }
