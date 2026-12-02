@@ -8,12 +8,12 @@
   file = rec {
     splitLines = lib.splitString "\n";
     isNotBlank = n: lib.trim n != "";
-    lines = input: builtins.filter isNotBlank (splitLines input);
+    lines = input: lib.filter isNotBlank (splitLines input);
   };
 
   list = {
-    sum = builtins.foldl' builtins.add 0;
-    product = builtins.foldl' builtins.mul 1;
+    sum = lib.foldl' lib.add 0;
+    product = lib.foldl' lib.mul 1;
   };
 
   day = rec {
