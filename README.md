@@ -50,9 +50,9 @@ Example: `nix eval path:.#aoc.day02 --json` will run both parts of day02.
 
 ### Using the watcher script
 
-We package a watcher script directly by using nixpkgs. You can use it to execute at any level whenever a .txt or .nix file changes in the repo. (You can omit the `aoc` part of the path from above when using this script.)
+We package a watcher script directly by using nixpkgs. You can use it to execute at any level whenever a .txt or .nix file changes in the repo.
 
-Example: `nix run .#watch -- day01 --json`
+Example: `nix run .#watch -- aoc.day01 --json`
 
 ### Others
 

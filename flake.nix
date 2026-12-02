@@ -18,7 +18,10 @@
       forAllSystems = f: lib.genAttrs lib.systems.flakeExposed f;
 
       # Find all our directories inside the `day` folder
-      dayFolders = lib.filterAttrs (n: v: v == "directory") (builtins.readDir ./days);
+      dayFolders =
+        builtins.readDir ./days
+        |> lib.filterAttrs (n: v: lib.hasInfix "day" n)
+        |> lib.filterAttrs (n: v: v == "directory");
 
       # Call our solution file for a particular day, then build its results with mkDay
       runDay =

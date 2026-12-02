@@ -7,8 +7,8 @@ writeShellApplication {
   name = "watch";
   runtimeInputs = [ watchexec ];
   text = ''
-    day="''${1:?usage: nix run .#watch -- dayNN [nix eval options]}"
+    evalTarget="''${1:?usage: nix run .#watch -- evalTarget [nix eval options]}"
     shift
-    watchexec --clear --exts nix,txt -- nix eval "path:.#aoc.$day" "$@"
+    watchexec --clear --exts nix,txt -- nix eval "path:.#$evalTarget" "$@"
   '';
 }
