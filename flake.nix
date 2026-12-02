@@ -20,7 +20,7 @@
       # Find all our directories inside the `day` folder
       dayFolders =
         builtins.readDir ./days
-        |> lib.filterAttrs (n: v: lib.hasInfix "day" n)
+        |> lib.filterAttrs (n: v: lib.hasPrefix "day" n)
         |> lib.filterAttrs (n: v: v == "directory");
 
       # Call our solution file for a particular day, then build its results with mkDay
