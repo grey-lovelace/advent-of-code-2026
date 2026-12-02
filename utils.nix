@@ -11,6 +11,11 @@
     lines = input: builtins.filter isNotBlank (splitLines input);
   };
 
+  list = {
+    sum = builtins.foldl' builtins.add 0;
+    product = builtins.foldl' builtins.mul 1;
+  };
+
   day = rec {
     mkPart =
       {

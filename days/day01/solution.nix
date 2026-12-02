@@ -15,16 +15,12 @@ let
     |> lib.sort (a: b: compare a.value b.value)
     |> lib.take 3
     |> map (x: lib.toInt x.name)
-    |> builtins.foldl' builtins.mul 1;
+    |> utils.list.product;
 in
 utils.day.mkDay {
   inherit inputFiles;
-  part1Tests = {
-    example = 186276;
-  };
-  part2Tests = {
-    example = 193050;
-  };
+  part1Tests.example = 186276;
+  part2Tests.example = 193050;
   part1 = solve (lib.flip builtins.lessThan);
   part2 = solve builtins.lessThan;
 }
