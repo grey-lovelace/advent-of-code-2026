@@ -37,37 +37,17 @@ in
     |> lib.splitString ""
     |> lib.filter (x: x != "")
     |> (
-      list:
-      lib.foldl'
-        (acc: next: rec {
-          lastIndex = seq.${next};
-          amt =
-            acc.amt
-            + (
-              if lastIndex == acc.lastIndex then
-                6
-              else if lastIndex > acc.lastIndex then
-                (lastIndex - acc.lastIndex)
-              else
-                (6 - acc.lastIndex + lastIndex)
-            );
-        })
-        {
-          amt = 0;
-          lastIndex = 0;
-        }
-        list
+      list: lib.imap0 (i: x: if i == 0 then seq.${x} else (distance (lib.elemAt list (i - 1)) x)) list
     )
-    |> (x: x.amt);
+    |> utils.list.sum;
   part2 =
     input:
     input
     |> lib.splitString ""
     |> lib.filter (x: x != "")
-    |> lib.sortOn (x: distance "r" x)
+    |> lib.sortOn (distance "r")
     |> lib.reverseList
-    |> (
-      list:
+    |>
       lib.foldl'
         (acc: next: rec {
           lastIndex = seq.${next};
@@ -86,7 +66,5 @@ in
           amt = 0;
           lastIndex = 0;
         }
-        list
-    )
     |> (x: x.amt);
 }
