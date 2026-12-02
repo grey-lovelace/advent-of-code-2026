@@ -1,9 +1,5 @@
 # Sample solution from Day 01 of 2025 to help get acquainted
-{
-  lib,
-  utils,
-  ...
-}:
+{ lib, utils }:
 let
   size = 100;
   solve =
