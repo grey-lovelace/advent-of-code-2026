@@ -79,11 +79,10 @@ days/
 
 ### Writing a solution
 
-Each `solution.nix` file is a function. It receives `lib`, `utils`, and `inputFiles`, and it returns the result of `utils.day.mkDay`:
+Each `solution.nix` file is an attribute set that gets passed to `mkDay` along with your input files. It receives `lib`, `utils`, and it returns the result:
 
 ```nix
-utils.day.mkDay {
-  inherit inputFiles;
+{
   # Zero to multiple tests per part.
   # The keys are input file names. The value is the expected answer.
   # Test results equal [] in the results when they all pass.
