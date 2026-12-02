@@ -17,6 +17,13 @@
   };
 
   day = rec {
+    # Read every input/example file for a day into an attribute set
+    getInputFiles =
+      dir:
+      lib.mapAttrs' (
+        n: _: lib.nameValuePair (lib.removeSuffix ".txt" n) (builtins.readFile (dir + "/inputs/${n}"))
+      ) (builtins.readDir (dir + "/inputs"));
+
     mkPart =
       {
         inputFiles,
@@ -43,8 +50,8 @@
         inputFiles,
         part1,
         part2,
-        part1Tests,
-        part2Tests,
+        part1Tests ? { },
+        part2Tests ? { },
       }:
       {
         part1 = mkPart {

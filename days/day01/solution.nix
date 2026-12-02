@@ -1,6 +1,5 @@
 {
   lib,
-  inputFiles,
   utils,
   ...
 }:
@@ -18,8 +17,7 @@ let
     |> map lib.toInt
     |> utils.list.product;
 in
-utils.day.mkDay {
-  inherit inputFiles;
+{
   part1Tests.example = 186276;
   part2Tests.example = 193050;
   part1 = solve lib.takeEnd;
