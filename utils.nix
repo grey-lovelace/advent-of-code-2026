@@ -1,6 +1,8 @@
 { lib, ... }: {
   print = msg: lib.traceValFn (v: "${msg}: ${lib.generators.toPretty { } v}");
 
+  applyIf = cond: f: if cond then f else lib.id;
+
   num = {
     abs = x: if x < 0 then -x else x;
   };
