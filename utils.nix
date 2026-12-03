@@ -1,10 +1,13 @@
-{ lib, ... }: {
+{ lib, ... }: rec {
   print = msg: lib.traceValFn (v: "${msg}: ${lib.generators.toPretty { } v}");
 
   applyIf = cond: f: if cond then f else lib.id;
 
   num = {
     abs = x: if x < 0 then -x else x;
+    inRange =
+      min: max: val:
+      val >= min && val < max;
   };
 
   file = rec {
@@ -16,6 +19,37 @@
   list = {
     sum = lib.foldl' lib.add 0;
     product = lib.foldl' lib.mul 1;
+  };
+
+  grid = {
+    mkGridFromInput =
+      input:
+      input
+      |> file.lines
+      |> map lib.stringToCharacters
+      |> grid.mkGrid;
+    mkGrid = raw: rec {
+      inherit raw;
+      cellMatrix =
+        raw
+        |> lib.imap0 (
+          x: row:
+          row
+          |> lib.imap0 (
+            y: val: {
+              inherit x y val;
+            }
+          )
+        );
+      cells = cellMatrix |> lib.flatten;
+      height = cellMatrix |> lib.length;
+      width = cellMatrix |> lib.head |> lib.length;
+      inBounds = x: y: num.inRange 0 height x && num.inRange 0 width y;
+      at = x: y: if inBounds x y then lib.elemAt (lib.elemAt cellMatrix x) y else null;
+      check =
+        x: y: val:
+        (at x y).val or null == val;
+    };
   };
 
   day = rec {
