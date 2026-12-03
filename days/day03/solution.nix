@@ -39,14 +39,8 @@ in
       let
         right = lib.filter (r: r.x == cell.x && r.y > cell.y) grid;
         downright =
-          (utils.print "right" right)
-          |> map (r: lib.filter (dr: dr.x == (r.x + r.y - cell.y) && dr.y == r.y) grid)
-          |> lib.flatten;
-        down =
-          (utils.print "downright" downright)
-          |> map (dr: lib.filter (d: d.x == dr.x && d.y == cell.y) grid)
-          |> lib.flatten
-          |> utils.print "down";
+          right |> map (r: lib.filter (dr: dr.x == (r.x + r.y - cell.y) && dr.y == r.y) grid) |> lib.flatten;
+        down = downright |> map (dr: lib.filter (d: d.x == dr.x && d.y == cell.y) grid) |> lib.flatten;
       in
       acc + lib.length down
     ) 0;
@@ -83,9 +77,6 @@ in
         x
       ]) right)
     ) [ ]
-    # 0,0 - 0,3 - 3,3 - 6,0
-    # 3,0 - 3,3 - 6,3 - 6,0
-    # 0,1 -> 1,4 -> 4,3 -> 3,0
     |> lib.foldl' (
       acc: path:
       let
