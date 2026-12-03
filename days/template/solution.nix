@@ -1,8 +1,4 @@
-{
-  lib,
-  utils,
-  ...
-}:
+{ lib, utils }:
 let
 in
 {
