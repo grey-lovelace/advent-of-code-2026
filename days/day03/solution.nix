@@ -61,43 +61,49 @@ in
               y = iy;
             }
           )
-        )
-        |> lib.flatten
-        |> lib.filter (cell: cell.val == "#");
+        );
+      inRange =
+        min: max: val:
+        val >= min && val < max;
+      getCell = (
+        x: y:
+        if inRange 0 (lib.length grid) x then
+          let
+            row = lib.elemAt grid x;
+          in
+          if inRange 0 (lib.length row) y then lib.elemAt row y else null
+        else
+          null
+      );
+      getBox = (
+        x: y:
+        let
+          cell = getCell x y;
+        in
+        if cell != null && cell.val == "#" then cell else null
+      );
+      boxes = grid |> lib.flatten |> lib.filter (cell: cell.val == "#");
     in
-    grid
+    boxes
     |> lib.foldl' (
       acc: cell:
       let
-        right = lib.filter (r: r.x >= cell.x && r.y > cell.y) grid;
+        point2Candidates = lib.filter (p2: p2.x >= cell.x && p2.y > cell.y) boxes;
+        potentialPaths =
+          point2Candidates
+          |> map (p2: rec {
+            p1 = cell;
+            inherit p2;
+            xDif = p2.x - p1.x;
+            yDif = p2.y - p1.y;
+            p3 = getBox (p2.x + yDif) (p2.y - xDif);
+            p4 = getBox (p1.x + yDif) (p1.y - xDif);
+          });
       in
-      acc
-      ++ (map (x: [
-        cell
-        x
-      ]) right)
+      lib.concatLists [
+        acc
+        potentialPaths
+      ]
     ) [ ]
-    |> lib.foldl' (
-      acc: path:
-      let
-        downright = lib.filter (
-          dr:
-          dr.x == ((lib.elemAt path 1).x + (lib.elemAt path 1).y - (lib.elemAt path 0).y)
-          && dr.y == ((lib.elemAt path 1).y - ((lib.elemAt path 1).x - (lib.elemAt path 0).x))
-        ) grid;
-      in
-      acc ++ (map (x: path ++ [ x ]) downright)
-    ) [ ]
-    |> lib.foldl' (
-      acc: path:
-      let
-        down = lib.filter (
-          d:
-          d.x == ((lib.elemAt path 0).x + (lib.elemAt path 1).y - (lib.elemAt path 0).y)
-          && d.y == ((lib.elemAt path 0).y - ((lib.elemAt path 1).x - (lib.elemAt path 0).x))
-        ) grid;
-      in
-      acc ++ (map (x: path ++ [ x ]) down)
-    ) [ ]
-    |> lib.length;
+    |> lib.count (sq: sq.p3 != null && sq.p4 != null);
 }
