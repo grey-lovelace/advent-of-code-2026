@@ -19,7 +19,8 @@
   list = {
     sum = lib.foldl' lib.add 0;
     product = lib.foldl' lib.mul 1;
-    window =
+    # Splits a list into consecutive non-overlapping chunks of `size` elements. The last chunk can be shorter.
+    chunksOf =
       size: list:
       let
         len = lib.length list;
@@ -27,6 +28,14 @@
       in
       lib.genList (i: lib.sublist (i * size) size list) numChunks;
     indexesAsRange = list: lib.range 0 ((lib.length list) - 1);
+    # Turns rows into columns. Rows can have different lengths, so a column only has entries from the rows that are long enough.
+    transpose =
+      rows:
+      let
+        width = rows |> map lib.length |> lib.foldl' lib.max 0;
+        column = j: rows |> lib.filter (row: lib.length row > j) |> map (row: lib.elemAt row j);
+      in
+      lib.genList column width;
   };
 
   grid = {

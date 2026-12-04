@@ -1,33 +1,30 @@
 { lib, utils }:
 let
-  charsAreCompatible = a: b: a == b || a == "?" || b == "?";
-  windowsAreCompatible =
-    w1: w2:
-    # Get the shorter of the lists
-    lib.range 0 (lib.min ((lib.length w1) - 1) ((lib.length w2) - 1))
-    # Check that every index of the shorter list is compatible with the corresponding index on the other list.
-    |> lib.all (i: charsAreCompatible (lib.elemAt w1 i) (lib.elemAt w2 i));
-  allWindowsMatch =
-    # For every window, check that it is compatible with all windows after it.
-    windows:
-    windows
-    |> utils.list.indexesAsRange
-    |> lib.all (
-      i:
-      let
-        thisWindow = lib.elemAt windows i;
-        followingWindows = lib.sublist (i + 1) 100 windows;
-      in
-      followingWindows |> lib.all (windowsAreCompatible thisWindow)
-    );
+  # Characters are compatible when all their letters are the same, ignoring "?".
+  charsAreCompatible =
+    lib.remove "?"
+    |> lib.unique
+    |> lib.length
+    |> (len: len <= 1);
+
+  # A size works when the chunks of that size agree at every position.
+  # Lining the chunks up as rows makes each position a column.
+  chunksAgree =
+    chars: size:
+    chars
+    |> utils.list.chunksOf size
+    |> utils.list.transpose
+    |> lib.all charsAreCompatible;
+
+  # Returns the smallest chunk size where every chunk agrees.
   findBarcodeInstructionLength =
     instr:
     let
       chars = instr |> lib.stringToCharacters;
+      len = lib.length chars;
     in
-    # Grow window sizes until we find one compatible across the entire barcode
-    lib.range 1 (lib.length chars)
-    |> lib.findFirst (size: chars |> utils.list.window size |> allWindowsMatch) 1;
+    lib.range 1 len |> lib.findFirst (chunksAgree chars) len # len is default result if no matches
+  ;
 in
 {
   part1Tests.example = 16;
