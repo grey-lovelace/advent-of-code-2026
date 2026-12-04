@@ -2,7 +2,9 @@
 let
   # Characters are compatible when all their letters are the same, ignoring "?".
   charsAreCompatible =
-    lib.remove "?"
+    chars:
+    chars
+    |> lib.remove "?"
     |> lib.unique
     |> lib.length
     |> (len: len <= 1);
