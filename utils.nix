@@ -19,6 +19,14 @@
   list = {
     sum = lib.foldl' lib.add 0;
     product = lib.foldl' lib.mul 1;
+    window =
+      size: list:
+      let
+        len = lib.length list;
+        numChunks = (len + size - 1) / size; # Ceiling division
+      in
+      lib.genList (i: lib.sublist (i * size) size list) numChunks;
+    indexesAsRange = list: lib.range 0 ((lib.length list) - 1);
   };
 
   grid = {
