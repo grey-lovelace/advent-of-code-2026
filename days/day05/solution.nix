@@ -1,28 +1,33 @@
 { lib, utils }:
 let
+  inherit (utils.string) findAll first last;
+  inherit (utils.list) sum;
+  inherit (utils.num) toOctal;
   apply =
     button: num:
-    if lib.length button == 1 then
-      (num * 10) + lib.toInt (lib.head button)
-    else if (lib.head button) == "*" then
-      num * lib.toInt (lib.elemAt button 1)
-    else if (lib.head button) == "/" then
-      num / lib.toInt (lib.elemAt button 1)
-    else if (toString button) == "b k s p" then
+    if lib.stringLength button == 1 then
+      num * 10 + lib.toInt button
+    else if button == "bksp" then
       num / 10
-    else if (toString button) == "o c t" then
-      num |> utils.num.toOctal |> lib.toInt
-    else
+    else if button == "oct" then
+      num |> toOctal |> lib.toInt
+    else if lib.hasPrefix "*" button then
+      num * lib.toInt (lib.removePrefix "*" button)
+    else if lib.hasPrefix "/" button then
+      num / lib.toInt (lib.removePrefix "/" button)
+    else if lib.hasInfix "->" button then
       num
       |> toString
-      |> lib.replaceString (lib.head button) (lib.last button)
-      |> lib.toInt;
+      |> lib.replaceString (first button) (last button)
+      |> lib.toInt
+    else
+      throw;
   applyAllButtons = buttons: num: buttons |> map (button: apply button num |> lib.min 9999);
   solve =
     { maxDepth }:
     input:
     let
-      buttons = input |> utils.string.findAll "\\[([^] ]+)]" |> map lib.stringToCharacters;
+      buttons = input |> findAll "\\[([^] ]+)]";
     in
     lib.genericClosure {
       startSet = [
@@ -31,7 +36,7 @@ let
           depth = 0;
         }
       ];
-      operator = (
+      operator =
         { key, depth }:
         if maxDepth != null && depth >= maxDepth then
           [ ]
@@ -40,11 +45,10 @@ let
           |> map (x: {
             key = x;
             depth = depth + 1;
-          })
-      );
+          });
     }
     |> map (x: x.key)
-    |> utils.list.sum;
+    |> sum;
 in
 {
   part1Tests.example = 4268;

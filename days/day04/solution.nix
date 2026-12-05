@@ -1,5 +1,6 @@
 { lib, utils }:
 let
+  inherit (utils.list) chunksOf transpose sum;
   # Characters are compatible when all their letters are the same, ignoring "?".
   charsAreCompatible =
     chars:
@@ -14,8 +15,8 @@ let
   chunksAgree =
     chars: size:
     chars
-    |> utils.list.chunksOf size
-    |> utils.list.transpose
+    |> chunksOf size
+    |> transpose
     |> lib.all charsAreCompatible;
 
   # Returns the smallest chunk size where every chunk agrees.
@@ -36,6 +37,6 @@ in
     input
     |> utils.file.lines
     |> map findBarcodeInstructionLength
-    |> utils.list.sum;
+    |> sum;
   part2 = input: input |> lib.replaceString "\n" "" |> findBarcodeInstructionLength;
 }

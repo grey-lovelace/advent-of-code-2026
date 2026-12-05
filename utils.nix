@@ -21,8 +21,16 @@
       loop n "";
   };
 
-  string = {
+  string = rec {
     findAll = regex: str: lib.split regex str |> lib.filter lib.isList |> map lib.head;
+    charAt =
+      index: str:
+      let
+        i = if index < 0 then lib.stringLength str + index else index;
+      in
+      lib.substring i 1 str;
+    first = charAt 0;
+    last = charAt (-1);
   };
 
   file = rec {

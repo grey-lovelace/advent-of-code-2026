@@ -1,9 +1,10 @@
 { lib, utils }:
 let
+  inherit (utils.grid) mkGridFromInput;
   solve =
     isP2Candidate: input:
     let
-      grid = input |> utils.grid.mkGridFromInput;
+      grid = input |> mkGridFromInput;
       trees = grid.cells |> lib.filter (cell: cell.val == "#");
     in
     trees
