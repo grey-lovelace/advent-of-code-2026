@@ -8,6 +8,21 @@
     inRange =
       min: max: val:
       val >= min && val < max;
+    toOctal =
+      n:
+      let
+        loop =
+          m: acc:
+          if m == 0 then
+            (if acc == "" then "0" else acc)
+          else
+            loop (m / 8) ("${toString (lib.trivial.mod m 8)}" + acc);
+      in
+      loop n "";
+  };
+
+  string = {
+    findAll = regex: str: lib.split regex str |> lib.filter lib.isList |> map lib.head;
   };
 
   file = rec {
