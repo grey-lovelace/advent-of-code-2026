@@ -9,6 +9,6 @@ writeShellApplication {
   text = ''
     evalTarget="''${1:?usage: nix run .#watch -- evalTarget [nix eval options]}"
     shift
-    watchexec --clear --exts nix,txt -- nix eval "path:.#$evalTarget" "$@"
+    watchexec --clear --exts nix,txt -- nix eval --json --show-trace "path:.#$evalTarget" "$@"
   '';
 }
