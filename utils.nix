@@ -59,7 +59,16 @@
         column = j: rows |> lib.filter (row: lib.length row > j) |> map (row: lib.elemAt row j);
       in
       lib.genList column width;
-    max = transform: list: list |> lib.sort (a: b: transform a > transform b) |> lib.head;
+    maxBy =
+      transform: list:
+      lib.tail list |> lib.foldl' (a: b: if transform b > transform a then b else a) (lib.head list);
+  };
+
+  point = rec {
+    mk = x: y: { inherit x y; };
+    asString = p: "${toString p.x},${toString p.y}";
+    add = a: b: mk (a.x + b.x) (a.y + b.y);
+    sub = a: b: mk (a.x - b.x) (a.y - b.y);
   };
 
   grid = {
