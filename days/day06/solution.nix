@@ -11,6 +11,70 @@ let
         if y >= x then x else go y;
     in
     if n < 2 then n else go n;
+  parse = input: rec {
+    connectionMap =
+      input
+      |> utils.file.lines
+      |> lib.foldl' (
+        acc: line:
+        let
+          nums = line |> utils.string.findAll "([0-9]+)";
+          start = nums |> lib.head;
+          ends = nums |> lib.remove start;
+          new =
+            acc.${start} or [ ]
+            |> (
+              list:
+              lib.concatLists [
+                list
+                ends
+              ]
+              |> lib.unique
+            );
+        in
+        acc
+        // {
+          ${start} = new;
+        }
+        // (
+          ends
+          |> map (
+            x:
+            lib.nameValuePair x (
+              lib.concatLists [
+                acc.${x} or [ ]
+                [ start ]
+              ]
+              |> lib.unique
+            )
+          )
+          |> lib.listToAttrs
+        )
+      ) { };
+    sideLength =
+      connectionMap
+      |> lib.attrNames
+      |> lib.length
+      |> isqrt;
+    corners = connectionMap |> lib.filterAttrs (k: v: lib.length v == 2) |> lib.attrNames;
+    distanceMap =
+      fromPoints:
+      lib.genericClosure {
+        startSet =
+          fromPoints
+          |> map (x: {
+            key = x;
+            distance = 0;
+          });
+        operator =
+          { key, distance }:
+          connectionMap.${key}
+          |> map (x: {
+            key = x;
+            distance = distance + 1;
+          });
+      };
+  };
 in
 {
   part1Tests = {
@@ -22,181 +86,52 @@ in
   part1 =
     input:
     let
-      connectionMap =
-        input
-        |> utils.file.lines
-        |> lib.foldl' (
-          acc: line:
-          let
-            nums = line |> utils.string.findAll "([0-9]+)";
-            start = nums |> lib.head;
-            ends = nums |> lib.remove start;
-            new =
-              acc.${start} or [ ]
-              |> (
-                list:
-                lib.concatLists [
-                  list
-                  ends
-                ]
-                |> lib.unique
-              );
-          in
-          acc
-          // {
-            ${start} = new;
-          }
-          // (
-            ends
-            |> map (
-              x:
-              lib.nameValuePair x (
-                lib.concatLists [
-                  acc.${x} or [ ]
-                  [ start ]
-                ]
-                |> lib.unique
-              )
-            )
-            |> lib.listToAttrs
-          )
-        ) { }
-        |> utils.print "";
-      corners = connectionMap |> lib.filterAttrs (k: v: lib.length v == 2) |> lib.attrNames;
+      info = parse input;
     in
-    lib.genericClosure {
-      startSet =
-        corners
-        |> map (x: {
-          key = x;
-          distance = 0;
-        });
-      operator =
-        { key, distance }:
-        connectionMap.${key}
-        |> map (x: {
-          key = x;
-          distance = distance + 1;
-        });
-    }
+    info.corners
+    |> info.distanceMap
     |> lib.sort (a: b: a.distance > b.distance)
     |> lib.head
     |> (x: lib.toInt x.key);
   part2 =
     input:
     let
-      connectionMap =
-        input
-        |> utils.file.lines
-        |> lib.foldl' (
-          acc: line:
-          let
-            nums = line |> utils.string.findAll "([0-9]+)";
-            start = nums |> lib.head;
-            ends = nums |> lib.remove start;
-            new =
-              acc.${start} or [ ]
-              |> (
-                list:
-                lib.concatLists [
-                  list
-                  ends
-                ]
-                |> lib.unique
-              );
-          in
-          acc
-          // {
-            ${start} = new;
-          }
-          // (
-            ends
-            |> map (
-              x:
-              lib.nameValuePair x (
-                lib.concatLists [
-                  acc.${x} or [ ]
-                  [ start ]
-                ]
-                |> lib.unique
-              )
-            )
-            |> lib.listToAttrs
-          )
-        ) { };
-      sideLength =
-        connectionMap
-        |> lib.attrNames
-        |> lib.length
-        |> isqrt;
-      # target = "7";
-      # starts = [
-      #   {
-      #     val = "1";
-      #     x = 11;
-      #     y = 20;
-      #   }
-      #   {
-      #     val = "2";
-      #     x = 10;
-      #     y = 22;
-      #   }
-      #   {
-      #     val = "3";
-      #     x = 12;
-      #     y = 20;
-      #   }
-      # ];
-      target = "2026";
+      info = parse input;
+      isExample = info.sideLength == 3;
+      target = if isExample then "7" else "2026";
       starts = [
         {
           val = "1";
-          x = 47;
-          y = 30;
+          x = if isExample then 11 else 47;
+          y = if isExample then 20 else 30;
         }
         {
           val = "2";
-          x = 29;
-          y = 59;
+          x = if isExample then 10 else 29;
+          y = if isExample then 22 else 59;
         }
         {
           val = "3";
-          x = 56;
-          y = 35;
+          x = if isExample then 12 else 56;
+          y = if isExample then 20 else 35;
         }
       ];
-      corners = connectionMap |> lib.filterAttrs (k: v: lib.length v == 2) |> lib.attrNames;
-      distanceMap =
-        from:
-        lib.genericClosure {
-          startSet = [
-            {
-              key = from;
-              distance = 0;
-            }
-          ];
-          operator =
-            { key, distance }:
-            connectionMap.${key}
-            |> map (x: {
-              key = x;
-              distance = distance + 1;
-            });
-        };
       corner1Dists =
-        corners
+        info.corners
         |> lib.head
-        |> distanceMap
+        |> (x: [ x ])
+        |> info.distanceMap
         |> map (item: lib.nameValuePair item.key item.distance)
         |> lib.listToAttrs;
       corner2 =
         corner1Dists
-        |> lib.filterAttrs (k: v: v == (sideLength - 1) && lib.elem k corners)
+        |> lib.filterAttrs (k: v: v == (info.sideLength - 1) && lib.elem k info.corners)
         |> lib.attrNames
         |> lib.head;
       corner2Dists =
         corner2
-        |> distanceMap
+        |> (x: [ x ])
+        |> info.distanceMap
         |> map (item: lib.nameValuePair item.key item.distance)
         |> lib.listToAttrs;
       possiblePoints =
@@ -211,19 +146,19 @@ in
             {
               x = x + i;
               y = y + j;
-            } # x ≥ 0, y > 0
+            }
             {
               x = x + j;
               y = y - i;
-            } # x > 0, y ≤ 0
+            }
             {
               x = x - i;
               y = y - j;
-            } # x ≤ 0, y < 0
+            }
             {
               x = x - j;
               y = y + i;
-            } # x < 0, y ≥ 0
+            }
           ]
         );
       transforms = [
@@ -301,10 +236,10 @@ in
       getUnshiftedCoord =
         val:
         lib.intersectLists (possiblePoints 0 0 corner1Dists.${val}) (
-          possiblePoints (sideLength - 1) 0 corner2Dists.${val}
+          possiblePoints (info.sideLength - 1) 0 corner2Dists.${val}
         )
         |> lib.filter (p: p.x >= 0 && p.y >= 0)
-        |> lib.filter (p: p.x <= (sideLength - 1) && p.y <= (sideLength - 1))
+        |> lib.filter (p: p.x <= (info.sideLength - 1) && p.y <= (info.sideLength - 1))
         |> lib.head;
 
       winner = transforms |> map tryTransform |> lib.findFirst (r: r.ok) null;
