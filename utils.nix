@@ -59,6 +59,7 @@
         column = j: rows |> lib.filter (row: lib.length row > j) |> map (row: lib.elemAt row j);
       in
       lib.genList column width;
+    max = transform: list: list |> lib.sort (a: b: transform a > transform b) |> lib.head;
   };
 
   grid = {

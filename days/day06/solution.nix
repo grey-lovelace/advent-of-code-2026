@@ -81,7 +81,7 @@ in
     example = 6;
   };
   part2Tests = {
-    # example = "12,26";
+    example = "12,22";
   };
   part1 =
     input:
@@ -90,9 +90,9 @@ in
     in
     info.corners
     |> info.distanceMap
-    |> lib.sort (a: b: a.distance > b.distance)
-    |> lib.head
-    |> (x: lib.toInt x.key);
+    |> utils.list.max (x: x.distance)
+    |> (x: x.key)
+    |> lib.toInt;
   part2 =
     input:
     let
@@ -134,33 +134,6 @@ in
         |> info.distanceMap
         |> map (item: lib.nameValuePair item.key item.distance)
         |> lib.listToAttrs;
-      possiblePoints =
-        x: y: dist:
-        lib.range 0 (dist - 1)
-        |> lib.concatMap (
-          i:
-          let
-            j = dist - i;
-          in
-          [
-            {
-              x = x + i;
-              y = y + j;
-            }
-            {
-              x = x + j;
-              y = y - i;
-            }
-            {
-              x = x - i;
-              y = y - j;
-            }
-            {
-              x = x - j;
-              y = y + i;
-            }
-          ]
-        );
       transforms = [
         (p: {
           x = p.x;
@@ -233,14 +206,10 @@ in
             }
           ) startsEnhanced;
         };
-      getUnshiftedCoord =
-        val:
-        lib.intersectLists (possiblePoints 0 0 corner1Dists.${val}) (
-          possiblePoints (info.sideLength - 1) 0 corner2Dists.${val}
-        )
-        |> lib.filter (p: p.x >= 0 && p.y >= 0)
-        |> lib.filter (p: p.x <= (info.sideLength - 1) && p.y <= (info.sideLength - 1))
-        |> lib.head;
+      getUnshiftedCoord = val: rec {
+        x = (corner1Dists.${val} - corner2Dists.${val} + info.sideLength - 1) / 2;
+        y = corner1Dists.${val} - x;
+      };
 
       winner = transforms |> map tryTransform |> lib.findFirst (r: r.ok) null;
       unShiftedTargetCoord = getUnshiftedCoord target;
