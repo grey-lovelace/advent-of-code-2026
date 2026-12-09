@@ -99,6 +99,17 @@
       check =
         x: y: val:
         (at x y).val or null == val;
+      mapCells = f: cellMatrix |> map (map f) |> grid.mkGrid;
+      setMany =
+        updates:
+        let
+          byKey = updates |> map (u: lib.nameValuePair (point.asString u) u.val) |> lib.listToAttrs;
+        in
+        mapCells (c: byKey.${point.asString c} or c.val);
+
+      set =
+        x: y: val:
+        setMany [ { inherit x y val; } ];
     };
   };
 
